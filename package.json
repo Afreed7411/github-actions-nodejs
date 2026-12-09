@@ -2,9 +2,11 @@
   "name": "github-actions-demo",
   "version": "1.0.0",
   "description": "Small Node.js + Jest demo application for teaching GitHub Actions",
-  "main": "src/server.js",
+  "main": "src/webServer.js",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node src/webServer.js",
+    "start:api": "node src/server.js",
+    "build": "node scripts/build.js",
     "test": "jest"
   },
   "keywords": [
@@ -16,5 +18,9 @@
   "license": "MIT",
   "devDependencies": {
     "jest": "^29.7.0"
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
   }
 }
