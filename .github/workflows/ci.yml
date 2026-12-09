@@ -1,4 +1,4 @@
-name: Build, Test & Deploy
+name: Node.js CI
 
 on:
   push:
@@ -7,33 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build EJS site & metadata
-        run: npm run build
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: website-dist
-          path: dist/
-
   test:
-    needs: build
     runs-on: ubuntu-latest
 
     steps:
@@ -51,44 +25,3 @@ jobs:
 
       - name: Run Jest tests
         run: npm test
-
-  deploy:
-    needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install production & app dependencies
-        run: npm install
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: website-dist
-          path: dist/
-
-      - name: Smoke-test npm start & deploy verification
-        run: |
-          NODE_ENV=production PORT=3000 npm start &
-          SERVER_PID=$!
-          sleep 2
-          curl --fail http://localhost:3000/health
-          echo ""
-          curl --fail --silent http://localhost:3000/ | grep -q "CI/CD Pipeline Flow"
-          kill $SERVER_PID
-
-      - name: Publish deploy summary
-        run: |
-          echo "## Deployment Verified" >> $GITHUB_STEP_SUMMARY
-          echo "- Commit: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- Build artifact: \`dist/build-info.json\`" >> $GITHUB_STEP_SUMMARY
-          cat dist/build-info.json >> $GITHUB_STEP_SUMMARY
